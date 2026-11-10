@@ -25,4 +25,25 @@ describe('GastosService', () => {
     expect(req.request.method).toBe('POST');
     req.flush({ id: 3, ...gasto });
   });
+  it('debe incrementar la revisión cuando se crea un gasto', () => {
+    const revisionInicial = service.revision();
+    const gasto = { descripcion: 'Taxi', categoria: 'Transporte', monto: 3000, fecha: '2026-11-01' };
+    service.crear(gasto).subscribe();
+    http.expectOne('http://localhost:3000/gastos').flush({ id: 3, ...gasto });
+    expect(service.revision()).toBe(revisionInicial + 1);
+  });
+  it('debe incrementar la revisión cuando se elimina un gasto', () => {
+    const revisionInicial = service.revision();
+    service.eliminar(7).subscribe();
+    const req = http.expectOne('http://localhost:3000/gastos/7');
+    expect(req.request.method).toBe('DELETE');
+    req.flush({});
+    expect(service.revision()).toBe(revisionInicial + 1);
+  });
+  it('no debe incrementar la revisión si la operación falla', () => {
+    const revisionInicial = service.revision();
+    service.eliminar(7).subscribe({ error: () => {} });
+    http.expectOne('http://localhost:3000/gastos/7').error(new ProgressEvent('error'));
+    expect(service.revision()).toBe(revisionInicial);
+  });
 });

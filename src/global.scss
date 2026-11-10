@@ -23,3 +23,50 @@ ion-toolbar { --background: #ffffff; }
 .page-wrap { padding: 16px; max-width: 850px; margin: auto; }
 .big-number { font-size: 2rem; font-weight: 800; color: #2563eb; }
 .muted { color: #64748b; }
+
+/* ===== Dashboard de Resumen (estadísticas) ===== */
+
+/* Selector de período */
+.selector-periodo { margin-bottom: 16px; }
+.selector-periodo ion-label { font-size: .78rem; white-space: normal; }
+
+/* Tarjetas de indicadores: 2 columnas en móvil, 4 en pantallas anchas */
+.tarjetas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+.tarjeta-indicador { margin: 8px 4px; }
+.tarjeta-indicador ion-card-content { padding: 14px; }
+.indicador-titulo { margin: 0 0 6px; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: #64748b; }
+.indicador-valor { font-size: 1.35rem; font-weight: 800; color: #2563eb; word-break: break-word; }
+.indicador-categoria { font-size: 1.1rem; }
+.indicador-detalle { margin: 4px 0 0; font-size: .78rem; color: #64748b; }
+@media (min-width: 720px) {
+  .tarjetas { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Paneles de estado: carga, error y aviso de vacío */
+.estado-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 48px 16px; }
+.estado-icono { font-size: 48px; }
+.aviso-vacio { background: #e8effc; border-left: 4px solid #2563eb; border-radius: 8px; color: #1e3a8a; padding: 12px 14px; margin: 0 0 8px; }
+
+/* Gráficos */
+.grafico-alto { position: relative; height: 280px; }
+.grafico-ayuda { font-size: .78rem; text-align: center; margin: 10px 0 0; }
+.estado-vacio-grafico { text-align: center; padding: 32px 8px; margin: 0; }
+.detalle-categoria { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin-top: 10px; padding: 10px 12px; background: #e8effc; border-radius: 10px; color: #1e3a8a; font-size: .9rem; }
+.resumen-mensual { margin-top: 12px; font-size: .85rem; color: #334155; }
+.resumen-mensual p { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+.resumen-mensual ion-icon { font-size: 18px; flex-shrink: 0; }
+
+/* Comparación de períodos */
+.comparacion-totales { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.comparacion-totales p { margin: 0 0 4px; font-size: .8rem; }
+.comparacion-total { font-size: 1.25rem; font-weight: 800; color: #0f172a; word-break: break-word; }
+.comparacion-diferencia { margin: 12px 0 8px; font-size: .9rem; color: #334155; }
+.comparacion-variacion { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .9rem; color: #64748b; }
+.comparacion-variacion ion-icon { font-size: 22px; flex-shrink: 0; }
+.comparacion-variacion.aumento { color: var(--ion-color-danger); }
+.comparacion-variacion.disminucion { color: var(--ion-color-success); }
+.comparacion-aviso { font-size: .85rem; margin: 4px 0 0; }
+
+/* Información complementaria de categorías */
+.item-categoria { --padding-start: 0; --inner-padding-end: 0; font-size: .9rem; }
+.item-categoria h2 { font-weight: 600; }
