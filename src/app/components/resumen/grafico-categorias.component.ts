@@ -19,29 +19,7 @@ const PALETA = ['#2563eb', '#7c3aed', '#0ea5e9', '#f59e0b', '#10b981', '#ef4444'
   selector: 'app-grafico-categorias',
   standalone: true,
   imports: [CurrencyPipe, DecimalPipe, BaseChartDirective, IonCard, IonCardContent, IonCardHeader, IonCardTitle],
-  template: `
-    <ion-card>
-      <ion-card-header><ion-card-title>Gastos por categoría</ion-card-title></ion-card-header>
-      <ion-card-content>
-        @if (hayDatos()) {
-          <div class="grafico-alto">
-            <canvas baseChart type="doughnut" [data]="chartData()" [options]="opciones" (chartClick)="seleccionarSegmento($event)"></canvas>
-          </div>
-          <p class="muted grafico-ayuda">Tocá un segmento para ver el detalle de la categoría.</p>
-          @if (seleccionada(); as categoria) {
-            <div class="detalle-categoria">
-              <strong>{{ categoria.categoria }}</strong>
-              <span>{{ categoria.total | currency:'ARS':'symbol':'1.0-2' }}</span>
-              <span>{{ categoria.porcentaje | number:'1.0-1' }}% del total</span>
-            </div>
-          }
-        } @else {
-          <p class="muted estado-vacio-grafico">No hay gastos en el período seleccionado para mostrar la distribución por categoría.</p>
-        }
-      </ion-card-content>
-    </ion-card>
-  `
-})
+  template: './grafico-categorias.component.html',})
 export class GraficoCategoriasComponent {
   readonly datos = input.required<CategoriaConsumo[]>();
 

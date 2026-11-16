@@ -1,0 +1,28 @@
+<ion-card>
+      <ion-card-header><ion-card-title>Comparación de períodos</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <div class="comparacion-totales">
+          <div>
+            <p class="muted">{{ etiquetaActual() }}</p>
+            <div class="comparacion-total">{{ comparacion().totalActual | currency:'ARS':'symbol':'1.0-2' }}</div>
+          </div>
+          <div>
+            <p class="muted">{{ etiquetaAnterior() }}</p>
+            <div class="comparacion-total">{{ comparacion().totalAnterior | currency:'ARS':'symbol':'1.0-2' }}</div>
+          </div>
+        </div>
+        <p class="comparacion-diferencia">
+          Diferencia: <strong>{{ comparacion().diferencia | currency:'ARS':'symbol':'1.0-2' }}</strong>
+        </p>
+        @if (comparacion().periodoAnteriorVacio) {
+          <p class="muted comparacion-aviso">
+            El período anterior no registra gastos, por lo que no es posible calcular la variación porcentual.
+          </p>
+        } @else {
+          <div class="comparacion-variacion" [class.aumento]="aumento()" [class.disminucion]="disminucion()">
+            <ion-icon [name]="icono()"></ion-icon>
+            <span>{{ mensaje() }} {{ comparacion().variacionPorcentual | number:'1.0-1' }}% respecto del período anterior.</span>
+          </div>
+        }
+    </ion-card-content>
+</ion-card>

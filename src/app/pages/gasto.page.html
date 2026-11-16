@@ -1,0 +1,10 @@
+<ion-header><ion-toolbar><ion-title>Mis gastos</ion-title></ion-toolbar></ion-header>
+    <ion-content><div class="page-wrap"><p class="muted">Deslizá un gasto hacia la izquierda para eliminarlo.</p>
+      <div *ngIf="cargando"><ion-spinner></ion-spinner> Cargando gastos...</div>
+      <ion-text color="danger" *ngIf="error">{{error}}</ion-text>
+      <ion-list><ion-item-sliding *ngFor="let g of gastos">
+        <ion-item><ion-label><h2>{{g.descripcion}}</h2><p>{{g.categoria}} · {{g.fecha}}</p></ion-label><strong>{{g.monto | currency:'ARS':'symbol':'1.0-0'}}</strong></ion-item>
+        <ion-item-options side="end"><ion-item-option color="danger" (click)="eliminar(g)"><ion-icon name="trash-outline"></ion-icon> Eliminar</ion-item-option></ion-item-options>
+      </ion-item-sliding></ion-list>
+      <p *ngIf="!cargando && gastos.length===0" class="muted">Todavía no hay gastos registrados.</p>
+    </div></ion-content>

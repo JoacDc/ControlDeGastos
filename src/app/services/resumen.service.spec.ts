@@ -4,14 +4,27 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Gasto } from '../models/gasto';
 import { GastosService } from './gastos.service';
 import { ERROR_CARGA_ESTADISTICAS, ResumenService } from './resumen.service';
+import { API_BASE_URL } from '../config/api.config';
+import { Preferences } from '@capacitor/preferences';
 
-const API = 'http://localhost:3000/gastos';
+const API = `${API_BASE_URL}/gastos`;
 
-/**
- * Pruebas del estado del dashboard: carga, error de conexión, reintento,
- * caché para evitar consultas innecesarias y refresco tras altas/bajas
- * (spec, secciones 8, 9 y 11; escenarios 5, 6, 7 y 8).
- */
+// --- Mock de Preferences para tests ---
+const storageMock = new Map<string, string>();
+
+const preferencesMock = {
+  get: async ({ key }: { key: string }) => ({ value: storageMock.get(key) ?? null }),
+  set: async ({ key, value }: { key: string; value: string }) => {
+    storageMock.set(key, value);
+  },
+  remove: async ({ key }: { key: string }) => {
+    storageMock.delete(key);
+  },
+  clear: async () => {
+    storageMock.clear();
+  },
+};
+
 describe('ResumenService', () => {
   let service: ResumenService;
   let gastosService: GastosService;
@@ -26,8 +39,15 @@ describe('ResumenService', () => {
   });
 
   beforeEach(() => {
+    storageMock.clear();
     TestBed.configureTestingModule({
-      providers: [ResumenService, GastosService, provideHttpClient(), provideHttpClientTesting()]
+      providers: [
+        ResumenService,
+        GastosService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Preferences, useValue: preferencesMock },
+      ]
     });
     service = TestBed.inject(ResumenService);
     gastosService = TestBed.inject(GastosService);
@@ -54,7 +74,7 @@ describe('ResumenService', () => {
   it('no debe repetir la consulta si los datos siguen vigentes', () => {
     service.cargar();
     http.expectOne(API).flush([gasto(1, 'Comida', 1000, '2026-11-01')]);
-    service.cargar(); // Segunda visita a Resumen sin cambios.
+    service.cargar();
     http.expectNone(API);
   });
 
@@ -75,7 +95,6 @@ describe('ResumenService', () => {
     service.cambiarPeriodo('seisMeses');
     http.expectNone(API);
     expect(service.periodo()).toBe('seisMeses');
-    // El cálculo se resuelve en memoria con los datos ya cargados.
     expect(service.indicadores().cantidadGastos).toBeGreaterThanOrEqual(1);
     expect(service.evolucionMensual().length).toBe(6);
   });
@@ -87,7 +106,7 @@ describe('ResumenService', () => {
     gastosService.crear(gasto(2, 'Transporte', 500, '2026-11-09')).subscribe();
     http.expectOne(API).flush(gasto(2, 'Transporte', 500, '2026-11-09'));
 
-    service.cargar(); // El usuario vuelve a la pestaña Resumen.
+    service.cargar();
     const req = http.expectOne(API);
     req.flush([gasto(1, 'Comida', 1000, '2026-11-01'), gasto(2, 'Transporte', 500, '2026-11-09')]);
     expect(service.indicadores().cantidadGastos).toBe(2);
@@ -125,7 +144,6 @@ describe('ResumenService', () => {
     req.error(new ProgressEvent('error'), { status: 0, statusText: 'Sin conexión' });
     expect(service.cargando()).toBeFalse();
     expect(service.error()).toBe(ERROR_CARGA_ESTADISTICAS);
-    // No se presentan estadísticas incorrectas.
     expect(service.gastos()).toEqual([]);
     expect(service.indicadores().totalGastado).toBe(0);
     expect(service.sinGastos()).toBeFalse();
@@ -136,7 +154,7 @@ describe('ResumenService', () => {
     http.expectOne(API).error(new ProgressEvent('error'));
     expect(service.error()).toBe(ERROR_CARGA_ESTADISTICAS);
 
-    service.cargar(true); // Botón Reintentar.
+    service.cargar(true);
     const req = http.expectOne(API);
     req.flush([gasto(1, 'Comida', 1000, '2026-11-01')]);
     expect(service.error()).toBeNull();
@@ -147,7 +165,7 @@ describe('ResumenService', () => {
   it('debe reintentar automáticamente en la próxima visita si la carga anterior falló', () => {
     service.cargar();
     http.expectOne(API).error(new ProgressEvent('error'));
-    service.cargar(); // Nueva visita a la pestaña, sin forzar.
+    service.cargar();
     http.expectOne(API).flush([]);
     expect(service.error()).toBeNull();
     expect(service.sinGastos()).toBeTrue();

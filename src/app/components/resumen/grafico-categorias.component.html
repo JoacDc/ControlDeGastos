@@ -1,0 +1,20 @@
+<ion-card>
+      <ion-card-header><ion-card-title>Gastos por categoría</ion-card-title></ion-card-header>
+      <ion-card-content>
+        @if (hayDatos()) {
+          <div class="grafico-alto">
+            <canvas baseChart type="doughnut" [data]="chartData()" [options]="opciones" (chartClick)="seleccionarSegmento($event)"></canvas>
+          </div>
+          <p class="muted grafico-ayuda">Tocá un segmento para ver el detalle de la categoría.</p>
+          @if (seleccionada(); as categoria) {
+            <div class="detalle-categoria">
+              <strong>{{ categoria.categoria }}</strong>
+              <span>{{ categoria.total | currency:'ARS':'symbol':'1.0-2' }}</span>
+              <span>{{ categoria.porcentaje | number:'1.0-1' }}% del total</span>
+            </div>
+          }
+        } @else {
+          <p class="muted estado-vacio-grafico">No hay gastos en el período seleccionado para mostrar la distribución por categoría.</p>
+        }
+    </ion-card-content>
+</ion-card>

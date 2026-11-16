@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { CurrencyPipe, NgFor, NgIf } from '@angular/common';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonIcon, IonText, IonSpinner, AlertController, IonItemSliding, IonItemOptions, IonItemOption, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -21,14 +21,24 @@ import { Gasto } from '../models/gasto';
       <p *ngIf="!cargando && gastos.length===0" class="muted">Todavía no hay gastos registrados.</p>
     </div></ion-content>`
 })
-export class GastosPage implements OnInit, ViewWillEnter {
+export class GastosPage implements ViewWillEnter {
   gastos: Gasto[] = []; cargando = true; error = '';
+  private peticionEnCurso = false;
   constructor(private service: GastosService, private alert: AlertController, private cdr: ChangeDetectorRef) { addIcons({ trashOutline }); }
-  ngOnInit(): void { this.cargar(); }
+  /**
+   * Único punto de carga: Ionic dispara este hook tanto en la primera visita
+   * como al volver a la pestaña. Antes también se llamaba desde ngOnInit, lo
+   * que generaba dos pedidos idénticos en la primera entrada.
+   */
   ionViewWillEnter(): void { this.cargar(); }
   cargar(): void {
+    if (this.peticionEnCurso) { return; } // Evita pedidos duplicados por cambios rápidos de pestaña.
+    this.peticionEnCurso = true;
     this.cargando = this.gastos.length === 0; this.error = '';
-    this.service.listar().subscribe({ next: d => { this.gastos = d; this.cargando = false; }, error: e => { this.error = e.message; this.cargando = false; } });
+    this.service.listar().subscribe({
+      next: d => { this.gastos = d; this.cargando = false; this.peticionEnCurso = false; },
+      error: e => { this.error = e.message; this.cargando = false; this.peticionEnCurso = false; }
+    });
   }
   async eliminar(g: Gasto): Promise<void> {
     const a = await this.alert.create({ header: 'Eliminar gasto', message: `¿Querés eliminar "${g.descripcion}"?`, buttons: [

@@ -1,3 +1,11 @@
 {
-  "gastos": []
+  "gastos": [
+    {
+      "descripcion": "adasdsa",
+      "categoria": "Otros",
+      "monto": 125036,
+      "fecha": "2026-11-18",
+      "id": 1
+    }
+  ]
 }

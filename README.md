@@ -1,58 +1,76 @@
 # ControlGastos
 
-Aplicación híbrida sencilla para registrar gastos personales, consultar movimientos y ver totales por categoría.
+Aplicación híbrida para registrar gastos personales, consultar movimientos y visualizar estadísticas. Funciona offline-first: los datos se guardan localmente en el dispositivo y se sincronizan con una API REST cuando hay conexión.
 
 ## Funcionalidades
+
 - Inicio: total acumulado y últimos gastos.
-- Gastos: lista de movimientos y eliminación con confirmación.
-- Nuevo gasto: formulario reactivo con validaciones.
-- Estadísticas: total y agrupación por categoría.
-- API REST simulada con JSON Server, con estados de carga y error.
-- Interacción avanzada con `ion-item-sliding` y confirmación modal/alerta.
+- Gastos: lista de movimientos y eliminación con confirmación (interacción avanzada con ion-item-sliding).
+- Nuevo gasto: formulario reactivo con validaciones (campos obligatorios, monto positivo, longitud mínima).
+- Estadísticas: total y agrupación por categoría, con gráficos.
+- Persistencia local: los gastos se guardan en el dispositivo usando @capacitor/preferences. La app funciona sin conexión.
+- Sincronización con API REST: si hay red, los datos se sincronizan con JSON Server. Manejo de estados de carga y error.
+- Interacción avanzada: ion-item-sliding para eliminar gastos con confirmación modal/alerta.
 
 ## Tecnologías
-Ionic · Angular standalone · Capacitor · JSON Server · Jasmine/Karma.
 
-> Nota: este proyecto usa versiones compatibles de Ionic 8, Angular 19 y Capacitor 7 como base de ejemplo. Si la cátedra exige estrictamente Ionic 9 y Capacitor 8, actualizá esas dependencias a las versiones solicitadas por el docente antes de entregar.
+- Ionic (UI components)
+- Angular (standalone components)
+- Capacitor (acceso a APIs nativas)
+- @capacitor/preferences (persistencia local)
+- JSON Server (API REST simulada)
+- Jasmine/Karma (tests unitarios)
 
 ## Requisitos
+
 - Node.js 22+
 - npm
+- Java JDK 17 (para compilar el APK)
+- Android SDK (Command-line tools, sin necesidad de Android Studio)
 
-## Instalación y ejecución
-```bash
+## Instalación y ejecución (desarrollo web)
+
 npm install
-```
 
-Terminal 1, iniciar la API:
-```bash
+Terminal 1 — Iniciar la API (JSON Server):
 npm run api
-```
 
-Terminal 2, iniciar la aplicación:
-```bash
+Terminal 2 — Iniciar la aplicación:
 npm start
-```
-Abrir la dirección que muestra Ionic en el navegador.
+
+Abrir la dirección que muestra Ionic en el navegador (por defecto http://localhost:8100).
 
 ## Tests
-```bash
+
 npm test
-```
-Se incluyen dos tests unitarios del servicio `GastosService`.
 
-Karma corre en modo headless y necesita Chrome o Chromium disponible; si el binario está en otra ruta, indicá la vía variable de entorno, por ejemplo `CHROME_BIN=/usr/bin/chromium npm test`.
+Se incluyen tests unitarios de GastosService, ResumenService, EstadisticasService y de la utilidad de fechas. Los tests de GastosService y ResumenService usan un mock de @capacitor/preferences para simular el almacenamiento local en el entorno de pruebas.
 
-## Build nativo
-```bash
+Si el binario de Chrome está en otra ruta:
+CHROME_BIN=/usr/bin/chromium npm test
+
+## Build nativo (APK) — sin Android Studio
+
 npm run build
-npx cap add android
 npx cap sync android
-npx cap open android
-```
+cd android
+./gradlew assembleDebug
+
+El APK se genera en:
+android/app/build/outputs/apk/debug/app-debug.apk
 
 ## Decisiones técnicas
-La aplicación está organizada en páginas standalone y un servicio central para acceder a la API REST. JSON Server permite probar altas, consultas y bajas sin construir un backend propio. El formulario utiliza Reactive Forms con validaciones de campos obligatorios, longitud mínima y monto positivo. La interfaz muestra estados de carga y mensajes de error si la API no responde.
+
+Arquitectura offline-first: la app lee primero de @capacitor/preferences. Si hay datos locales, los devuelve sin esperar a la API. Si no hay datos locales, consulta la API REST. Al crear o eliminar un gasto, primero se actualiza el almacenamiento local y luego se intenta la API. Esto garantiza que la app funcione sin conexión y que el usuario nunca pierda datos.
+
+Servicio centralizado: la lógica de acceso a datos está en GastosService, que expone listar(), crear() y eliminar(). Usa una señal revision que se incrementa cuando hay cambios, permitiendo que otras vistas sepan cuándo recargar datos.
+
+Formulario reactivo: el formulario de "Nuevo gasto" usa Reactive Forms con validaciones de campos obligatorios, longitud mínima y monto positivo.
+
+Manejo de estados: la interfaz muestra estados de carga y mensajes de error si la API no responde. Con la estrategia offline, si no hay datos locales ni conexión, se muestra un estado vacío en lugar de un error bloqueante.
+
+Tests con mock de Preferences: los tests unitarios usan un mock de @capacitor/preferences (un Map en memoria) para simular el almacenamiento local en el entorno de Node.js, donde los plugins nativos de Capacitor no están disponibles.
 
 ## Autor/es
-Completar con nombre y comisión.
+
+Diego Joaquin del Canto - Estudiante de Ing. en Sistemas.

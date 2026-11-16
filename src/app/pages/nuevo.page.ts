@@ -4,6 +4,7 @@ import { NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardContent, IonItem, IonLabel, IonInput, IonSelect, IonSelectOption, IonButton, IonText, ToastController } from '@ionic/angular/standalone';
 import { GastosService } from '../services/gastos.service';
+import { fechaLocalISO } from '../utils/fecha';
 
 @Component({
   standalone: true,
@@ -33,7 +34,7 @@ export class NuevoPage {
     descripcion: ['', [Validators.required, Validators.minLength(3)]],
     categoria: ['', Validators.required],
     monto: [null as number | null, [Validators.required, Validators.min(1)]],
-    fecha: [new Date().toISOString().slice(0, 10), Validators.required]
+    fecha: [fechaLocalISO(), Validators.required]
   });
   constructor(private fb: FormBuilder, private service: GastosService, private router: Router, private toast: ToastController) {}
   guardar(): void {
@@ -45,7 +46,7 @@ export class NuevoPage {
       next: async () => {
         this.guardando = false;
         const t = await this.toast.create({ message: 'Gasto guardado correctamente', duration: 1800, color: 'success' }); await t.present();
-        this.form.reset({ descripcion: '', categoria: '', monto: null, fecha: new Date().toISOString().slice(0, 10) });
+        this.form.reset({ descripcion: '', categoria: '', monto: null, fecha: fechaLocalISO() });
         this.router.navigateByUrl('/gastos');
       },
       error: () => { this.guardando = false; this.error = 'No se pudo guardar. Revisá que la API esté funcionando.'; }

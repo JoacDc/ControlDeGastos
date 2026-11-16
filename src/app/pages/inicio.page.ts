@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CurrencyPipe, NgFor, NgIf } from '@angular/common';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonList, IonItem, IonLabel, IonSpinner, IonText, ViewWillEnter } from '@ionic/angular/standalone';
 import { GastosService } from '../services/gastos.service';
@@ -20,14 +20,24 @@ import { Gasto } from '../models/gasto';
       <ion-list><ion-item *ngFor="let g of gastos.slice(-3).reverse()"><ion-label><h2>{{g.descripcion}}</h2><p>{{g.categoria}} · {{g.fecha}}</p></ion-label><strong>{{g.monto | currency:'ARS':'symbol':'1.0-0'}}</strong></ion-item></ion-list>
     </div></ion-content>`
 })
-export class InicioPage implements OnInit, ViewWillEnter {
+export class InicioPage implements ViewWillEnter {
   gastos: Gasto[] = []; cargando = true; error = '';
+  private peticionEnCurso = false;
   get total(): number { return this.gastos.reduce((s, g) => s + Number(g.monto), 0); }
   constructor(private service: GastosService) {}
-  ngOnInit(): void { this.cargar(); }
+  /**
+   * Único punto de carga: Ionic dispara este hook tanto en la primera visita
+   * como al volver a la pestaña. Antes también se llamaba desde ngOnInit, lo
+   * que generaba dos pedidos idénticos en la primera entrada.
+   */
   ionViewWillEnter(): void { this.cargar(); }
   cargar(): void {
+    if (this.peticionEnCurso) { return; } // Evita pedidos duplicados por cambios rápidos de pestaña.
+    this.peticionEnCurso = true;
     this.cargando = this.gastos.length === 0; this.error = '';
-    this.service.listar().subscribe({ next: data => { this.gastos = data; this.cargando = false; }, error: e => { this.error = e.message; this.cargando = false; } });
+    this.service.listar().subscribe({
+      next: data => { this.gastos = data; this.cargando = false; this.peticionEnCurso = false; },
+      error: e => { this.error = e.message; this.cargando = false; this.peticionEnCurso = false; }
+    });
   }
 }
