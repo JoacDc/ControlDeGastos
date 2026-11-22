@@ -12,7 +12,7 @@ import { IndicadoresGenerales } from '../../models/estadisticas';
   selector: 'app-tarjetas-estadisticas',
   standalone: true,
   imports: [CurrencyPipe, IonCard, IonCardContent],
-  template: './tarjetas-estadisticas.component.html',
+  templateUrl: './tarjetas-estadisticas.component.html',
 })
 export class TarjetasEstadisticasComponent {
   readonly indicadores = input.required<IndicadoresGenerales>();

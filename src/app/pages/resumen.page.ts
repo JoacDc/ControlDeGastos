@@ -32,7 +32,7 @@ import { GraficoMensualComponent } from '../components/resumen/grafico-mensual.c
     TarjetasEstadisticasComponent, ComparacionGastosComponent,
     GraficoCategoriasComponent, GraficoMensualComponent
   ],
-  template: './resumen.page.html',
+  templateUrl: './resumen.page.html',
 })
 export class ResumenPage implements OnInit, ViewWillEnter {
   readonly resumen = inject(ResumenService);

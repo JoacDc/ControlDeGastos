@@ -21,7 +21,7 @@ import {
   selector: 'app-comparacion-gastos',
   standalone: true,
   imports: [CurrencyPipe, DecimalPipe, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon],
-  template: './comparacion-gastos.component.html',
+  templateUrl: './comparacion-gastos.component.html',
 })
 export class ComparacionGastosComponent {
   readonly comparacion = input.required<ComparacionPeriodos>();

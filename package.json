@@ -21,6 +21,7 @@
     "@angular/platform-browser-dynamic": "^19.2.0",
     "@angular/router": "^19.2.0",
     "@capacitor/android": "^7.6.10",
+    "@capacitor/camera": "^7.0.5",
     "@capacitor/core": "^7.6.10",
     "@capacitor/preferences": "^7.0.4",
     "@ionic/angular": "^8.0.0",

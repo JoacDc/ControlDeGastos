@@ -17,32 +17,7 @@ import { GastoMensual } from '../../models/estadisticas';
   selector: 'app-grafico-mensual',
   standalone: true,
   imports: [CurrencyPipe, BaseChartDirective, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon],
-  template: `
-    <ion-card>
-      <ion-card-header><ion-card-title>Evolución mensual</ion-card-title></ion-card-header>
-      <ion-card-content>
-        @if (hayDatos()) {
-          <div class="grafico-alto">
-            <canvas baseChart type="bar" [data]="chartData()" [options]="opciones"></canvas>
-          </div>
-          <div class="resumen-mensual">
-            <p>
-              <ion-icon name="trending-up-outline" color="primary"></ion-icon>
-              Mes con mayor gasto: <strong>{{ mesMayorGasto()?.etiqueta }}</strong>
-              ({{ mesMayorGasto()?.total | currency:'ARS':'symbol':'1.0-2' }})
-            </p>
-            <p>
-              <ion-icon name="trending-down-outline" color="medium"></ion-icon>
-              Mes con menor gasto: <strong>{{ mesMenorGasto()?.etiqueta }}</strong>
-              ({{ mesMenorGasto()?.total | currency:'ARS':'symbol':'1.0-2' }})
-            </p>
-          </div>
-        } @else {
-          <p class="muted estado-vacio-grafico">No hay gastos registrados en los últimos seis meses.</p>
-        }
-      </ion-card-content>
-    </ion-card>
-  `
+  templateUrl: './grafico-mensual.component.html',
 })
 export class GraficoMensualComponent {
   readonly datos = input.required<GastoMensual[]>();

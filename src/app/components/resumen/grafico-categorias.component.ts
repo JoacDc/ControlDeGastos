@@ -19,7 +19,8 @@ const PALETA = ['#2563eb', '#7c3aed', '#0ea5e9', '#f59e0b', '#10b981', '#ef4444'
   selector: 'app-grafico-categorias',
   standalone: true,
   imports: [CurrencyPipe, DecimalPipe, BaseChartDirective, IonCard, IonCardContent, IonCardHeader, IonCardTitle],
-  template: './grafico-categorias.component.html',})
+  templateUrl: './grafico-categorias.component.html'
+})
 export class GraficoCategoriasComponent {
   readonly datos = input.required<CategoriaConsumo[]>();
 
