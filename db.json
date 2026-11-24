@@ -1,11 +1,62 @@
 {
   "gastos": [
     {
-      "descripcion": "adasdsa",
-      "categoria": "Otros",
-      "monto": 125036,
-      "fecha": "2026-11-18",
-      "id": 1
+      "descripcion": "Compra de cubierta y aceita",
+      "categoria": "Reparacion Auto",
+      "monto": 182000,
+      "fecha": "2026-11-21",
+      "id": 2
+    },
+    {
+      "descripcion": "Medicamentos Resfrio",
+      "categoria": "farmacia",
+      "monto": 50000,
+      "fecha": "2026-11-22",
+      "id": 3
+    },
+    {
+      "descripcion": "aadasds",
+      "categoria": "Prubea-Opcion otro debe salir al fina",
+      "monto": 500,
+      "fecha": "2026-11-22",
+      "id": 4
+    }
+  ],
+  "categories": [
+    {
+      "id": "1",
+      "name": "Comida",
+      "isDefault": true
+    },
+    {
+      "id": "2",
+      "name": "Transporte",
+      "isDefault": true
+    },
+    {
+      "id": "3",
+      "name": "Servicios",
+      "isDefault": true
+    },
+    {
+      "id": "4",
+      "name": "Otros",
+      "isDefault": true
+    },
+    {
+      "name": "Reparacion Auto",
+      "isDefault": false,
+      "id": "Dl9k6O6"
+    },
+    {
+      "name": "farmacia",
+      "isDefault": false,
+      "id": "aD8vpos"
+    },
+    {
+      "name": "Prubea-Opcion otro debe salir al fina",
+      "isDefault": false,
+      "id": "FWWmBTU"
     }
   ]
 }

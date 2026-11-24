@@ -7,6 +7,7 @@ Aplicación híbrida para registrar gastos personales, consultar movimientos y v
 - Inicio: total acumulado y últimos gastos.
 - Gastos: lista de movimientos y eliminación con confirmación (interacción avanzada con ion-item-sliding).
 - Nuevo gasto: formulario reactivo con validaciones (campos obligatorios, monto positivo, longitud mínima).
+- Categorías personalizadas: creación desde el selector de categorías, con validación de nombres y persistencia en JSON Server.
 - Estadísticas: total y agrupación por categoría, con gráficos.
 - Persistencia local: los gastos se guardan en el dispositivo usando @capacitor/preferences. La app funciona sin conexión.
 - Sincronización con API REST: si hay red, los datos se sincronizan con JSON Server. Manejo de estados de carga y error.
@@ -44,7 +45,7 @@ Abrir la dirección que muestra Ionic en el navegador (por defecto http://localh
 
 npm test
 
-Se incluyen tests unitarios de GastosService, ResumenService, EstadisticasService y de la utilidad de fechas. Los tests de GastosService y ResumenService usan un mock de @capacitor/preferences para simular el almacenamiento local en el entorno de pruebas.
+Se incluyen tests unitarios de GastosService, ResumenService, EstadisticasService, CategoriasService, NuevoPage y de la utilidad de fechas. Los tests de GastosService y ResumenService usan un mock de @capacitor/preferences para simular el almacenamiento local en el entorno de pruebas. Los tests de categorías cubren los nueve escenarios de aceptación de la spec.
 
 Si el binario de Chrome está en otra ruta:
 CHROME_BIN=/usr/bin/chromium npm test

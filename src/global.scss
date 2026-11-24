@@ -70,3 +70,22 @@ ion-toolbar { --background: #ffffff; }
 /* Información complementaria de categorías */
 .item-categoria { --padding-start: 0; --inner-padding-end: 0; font-size: .9rem; }
 .item-categoria h2 { font-weight: 600; }
+
+/* ===== Nueva categoría (modal del formulario de gasto) ===== */
+.categoria-ayuda { margin: 4px 0 12px; font-size: .78rem; }
+.categoria-error { margin: 8px 0 0; font-size: .85rem; }
+.modal-descripcion { margin: 0 0 8px; font-size: .9rem; }
+.modal-acciones { display: flex; gap: 10px; margin-top: 20px; }
+.modal-acciones ion-button { flex: 1; margin: 0; }
+ion-modal.modal-nueva-categoria {
+  --width: min(92vw, 420px);
+  --height: auto;
+  --max-height: 90vh;
+  --border-radius: 18px;
+  --box-shadow: 0 20px 55px rgba(15, 23, 42, .24);
+}
+.modal-categoria-contenido {
+  background: #ffffff;
+  padding-top: 4px;
+  padding-bottom: 18px;
+}
