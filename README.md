@@ -7,7 +7,7 @@ Aplicación híbrida para registrar gastos personales, consultar movimientos y v
 - Inicio: total acumulado y últimos gastos.
 - Gastos: lista de movimientos y eliminación con confirmación (interacción avanzada con ion-item-sliding).
 - Nuevo gasto: formulario reactivo con validaciones (campos obligatorios, monto positivo, longitud mínima).
-- Categorías personalizadas: creación desde el selector de categorías, con validación de nombres y persistencia en JSON Server.
+- Categorías personalizadas: creación desde el selector de categorías, con validación de nombres y persistencia local en el teléfono (sincronización opcional con JSON Server).
 - Estadísticas: total y agrupación por categoría, con gráficos.
 - Persistencia local: los gastos se guardan en el dispositivo usando @capacitor/preferences. La app funciona sin conexión.
 - Sincronización con API REST: si hay red, los datos se sincronizan con JSON Server. Manejo de estados de carga y error.
@@ -63,6 +63,8 @@ android/app/build/outputs/apk/debug/app-debug.apk
 ## Decisiones técnicas
 
 Arquitectura offline-first: la app lee primero de @capacitor/preferences. Si hay datos locales, los devuelve sin esperar a la API. Si no hay datos locales, consulta la API REST. Al crear o eliminar un gasto, primero se actualiza el almacenamiento local y luego se intenta la API. Esto garantiza que la app funcione sin conexión y que el usuario nunca pierda datos.
+
+Categorías offline-first: las categorías personalizadas se guardan primero en @capacitor/preferences y se muestran de inmediato. La sincronización con JSON Server se intenta en segundo plano; si el servidor no responde, la categoría queda igualmente disponible en el teléfono. La API solo se consulta la primera vez, cuando todavía no hay categorías guardadas localmente.
 
 Servicio centralizado: la lógica de acceso a datos está en GastosService, que expone listar(), crear() y eliminar(). Usa una señal revision que se incrementa cuando hay cambios, permitiendo que otras vistas sepan cuándo recargar datos.
 

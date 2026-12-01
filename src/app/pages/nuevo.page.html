@@ -1,6 +1,8 @@
 <ion-header><ion-toolbar><ion-title>Nuevo gasto</ion-title></ion-toolbar></ion-header>
 <ion-content><div class="page-wrap"><ion-card><ion-card-content>
   <p class="muted">Completá los datos para registrar un gasto.</p>
+
+    <ion-button type="button" expand="block" fill="outline" (click)="escanearTicket()"><ion-icon name="camera-outline" slot="start"></ion-icon>Escanear ticket</ion-button>
   <form [formGroup]="form" (ngSubmit)="guardar()">
     <ion-item><ion-label position="stacked">Descripción</ion-label><ion-input formControlName="descripcion" placeholder="Ej. Compra del súper"></ion-input></ion-item>
     <ion-text color="danger" *ngIf="form.controls.descripcion.touched && form.controls.descripcion.invalid"><small>Ingresá una descripción de al menos 3 caracteres.</small></ion-text>

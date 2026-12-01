@@ -7,6 +7,7 @@ import {
   IonItem, IonLabel, IonInput, IonSelect, IonSelectOption, IonButton,
   IonText, IonModal, IonSpinner, ToastController, IonIcon
 } from '@ionic/angular/standalone';
+import {Camera, CameraResultType, CameraSource} from '@capacitor/camera';
 import { firstValueFrom } from 'rxjs';
 import { GastosService } from '../services/gastos.service';
 import {
@@ -37,6 +38,7 @@ export class NuevoPage implements OnInit {
 
   guardando = false;
   error = '';
+  fotoTicket: string | undefined;
 
   /** Categorías visibles en el selector (predeterminadas + personalizadas). */
   categorias: Categoria[] = CATEGORIAS_PREDETERMINADAS.map((categoria) => ({ ...categoria }));
@@ -49,6 +51,8 @@ export class NuevoPage implements OnInit {
   categoriaForm = this.fb.nonNullable.group({
     nombre: [''],
   });
+
+
 
   form = this.fb.group({
     descripcion: ['', [Validators.required, Validators.minLength(3)]],
@@ -72,7 +76,24 @@ export class NuevoPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
+
     this.cargarCategorias();
+  }
+
+  async escanearTicket(): Promise<void> {
+    try {
+      const foto = await Camera.getPhoto({
+        quality: 90,
+        allowEditing: false,
+        resultType: CameraResultType.Uri,
+        source: CameraSource.Camera
+      });
+
+      this.fotoTicket = foto.webPath;
+
+    } catch (error) {
+      console.error('Error al tomar la fotografía:', error);
+    }
   }
 
 
@@ -183,7 +204,7 @@ export class NuevoPage implements OnInit {
       await notificacion.present();
     } catch {
       this.guardandoCategoria = false;
-      this.errorCategoria = 'No se pudo crear la categoría. Revisá la conexión e intentá de nuevo.';
+      this.errorCategoria = 'No se pudo guardar la categoría en el teléfono. Intentá de nuevo.';
     }
   }
 
@@ -217,4 +238,7 @@ export class NuevoPage implements OnInit {
     }
     return '';
   }
+
+
+
 }
