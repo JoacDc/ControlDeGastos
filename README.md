@@ -1,4 +1,4 @@
-# ControlGastos
+# Control Financiero
 
 Aplicación híbrida para registrar gastos personales, consultar movimientos y visualizar estadísticas. Funciona offline-first: los datos se guardan localmente en el dispositivo y se sincronizan con una API REST cuando hay conexión.
 

@@ -1,11 +1,15 @@
-import { Component, computed, input, signal } from '@angular/core';
+import {
+  Component, Injector, afterNextRender, computed, effect, inject, input, signal, viewChild
+} from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { IonCard, IonCardContent, IonCardHeader, IonCardTitle } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { removeOutline, trendingDownOutline, trendingUpOutline } from 'ionicons/icons';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartData, ChartOptions, TooltipItem } from 'chart.js';
 import { CategoriaConsumo } from '../../models/estadisticas';
 
-/** Paleta de colores del dashboard, en sintonía con la identidad de ControlGastos. */
+/** Paleta de colores del dashboard, en sintonía con la identidad de Control Financiero. */
 const PALETA = ['#2563eb', '#7c3aed', '#0ea5e9', '#f59e0b', '#10b981', '#ef4444', '#ec4899', '#64748b'];
 
 /**
@@ -24,6 +28,8 @@ const PALETA = ['#2563eb', '#7c3aed', '#0ea5e9', '#f59e0b', '#10b981', '#ef4444'
 export class GraficoCategoriasComponent {
   readonly datos = input.required<CategoriaConsumo[]>();
 
+  private readonly grafico = viewChild(BaseChartDirective);
+  private readonly injector = inject(Injector);
   private readonly categoriaSeleccionada = signal<string | null>(null);
   private readonly formatoMoneda = new Intl.NumberFormat('es-AR', {
     style: 'currency',
@@ -75,6 +81,36 @@ export class GraficoCategoriasComponent {
     if (categoria) {
       this.categoriaSeleccionada.set(categoria.categoria);
     }
+  }
+
+  /**
+   * Vuelve a medir el canvas y redibuja el gráfico.
+   *
+   * En la app nativa (Android WebView) el canvas puede crearse mientras la
+   * pestaña todavía no terminó de mostrarse y quedar con tamaño cero. Al
+   * recalcular el tamaño cuando la vista ya es visible, el gráfico aparece
+   * correctamente. También se invoca al cambiar los datos.
+   */
+  redibujar(): void {
+    const chart = this.grafico()?.chart;
+    if (!chart) {
+      return;
+    }
+    chart.resize();
+    chart.update('none');
+  }
+
+  constructor() {
+    addIcons({ trendingUpOutline, trendingDownOutline, removeOutline });
+
+    // Cuando llegan los datos se crea el canvas: se reprograma el redibujado
+    // para después del render, cuando el elemento ya tiene dimensiones.
+    effect(() => {
+      if (this.datos().length === 0) {
+        return;
+      }
+      afterNextRender(() => this.redibujar(), { injector: this.injector });
+    });
   }
 
   private porcentajeDe(indice: number): number {

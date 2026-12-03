@@ -20,6 +20,20 @@
       "monto": 500,
       "fecha": "2026-11-22",
       "id": 4
+    },
+    {
+      "descripcion": "para probar el graficos",
+      "categoria": "ESTO DEBE APARECER EN EL GRAFICO-MAN",
+      "monto": 2500,
+      "fecha": "2026-12-03",
+      "id": 5
+    },
+    {
+      "descripcion": "Esto debe salir en el grafico",
+      "categoria": "ESTO DEBE APARECER EN EL GRAFICO-MAN",
+      "monto": 2500,
+      "fecha": "2026-12-03",
+      "id": 6
     }
   ],
   "categories": [
@@ -62,6 +76,11 @@
       "name": "salud",
       "isDefault": false,
       "id": "P0kHFF6"
+    },
+    {
+      "name": "ESTO DEBE APARECER EN EL GRAFICO-MAN",
+      "isDefault": false,
+      "id": "C91-9jo"
     }
   ]
 }

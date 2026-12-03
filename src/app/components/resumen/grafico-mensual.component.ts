@@ -1,4 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import {
+  Component, Injector, afterNextRender, computed, effect, inject, input, viewChild
+} from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -21,6 +23,9 @@ import { GastoMensual } from '../../models/estadisticas';
 })
 export class GraficoMensualComponent {
   readonly datos = input.required<GastoMensual[]>();
+
+  private readonly grafico = viewChild(BaseChartDirective);
+  private readonly injector = inject(Injector);
 
   private readonly formatoMoneda = new Intl.NumberFormat('es-AR', {
     style: 'currency',
@@ -74,7 +79,33 @@ export class GraficoMensualComponent {
     return datos.length === 0 ? null : datos.reduce((menor, item) => (item.total < menor.total ? item : menor));
   });
 
+  /**
+   * Vuelve a medir el canvas y redibuja el gráfico.
+   *
+   * En la app nativa (Android WebView) el canvas puede crearse mientras la
+   * pestaña todavía no terminó de mostrarse y quedar con tamaño cero. Al
+   * recalcular el tamaño cuando la vista ya es visible, el gráfico aparece
+   * correctamente. También se invoca al cambiar los datos.
+   */
+  redibujar(): void {
+    const chart = this.grafico()?.chart;
+    if (!chart) {
+      return;
+    }
+    chart.resize();
+    chart.update('none');
+  }
+
   constructor() {
     addIcons({ trendingUpOutline, trendingDownOutline });
+
+    // Cuando llegan los datos se crea el canvas: se reprograma el redibujado
+    // para después del render, cuando el elemento ya tiene dimensiones.
+    effect(() => {
+      if (!this.hayDatos()) {
+        return;
+      }
+      afterNextRender(() => this.redibujar(), { injector: this.injector });
+    });
   }
 }
