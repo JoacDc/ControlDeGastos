@@ -1,17 +1,78 @@
 <ion-header><ion-toolbar><ion-title>Nuevo gasto</ion-title></ion-toolbar></ion-header>
-    <ion-content><div class="page-wrap"><ion-card><ion-card-content>
-      <p class="muted">Completá los datos para registrar un gasto.</p>
-      <form [formGroup]="form" (ngSubmit)="guardar()">
-        <ion-item><ion-label position="stacked">Descripción</ion-label><ion-input formControlName="descripcion" placeholder="Ej. Compra del súper"></ion-input></ion-item>
-        <ion-text color="danger" *ngIf="form.controls.descripcion.touched && form.controls.descripcion.invalid"><small>Ingresá una descripción de al menos 3 caracteres.</small></ion-text>
-        <ion-item><ion-label position="stacked">Categoría</ion-label><ion-select formControlName="categoria" placeholder="Elegí una categoría">
-          <ion-select-option value="Comida">Comida</ion-select-option><ion-select-option value="Transporte">Transporte</ion-select-option><ion-select-option value="Servicios">Servicios</ion-select-option><ion-select-option value="Otros">Otros</ion-select-option>
-        </ion-select></ion-item>
-        <ion-text color="danger" *ngIf="form.controls.categoria.touched && form.controls.categoria.invalid"><small>Elegí una categoría.</small></ion-text>
-        <ion-item><ion-label position="stacked">Monto ($)</ion-label><ion-input type="number" formControlName="monto" placeholder="0"></ion-input></ion-item>
-        <ion-text color="danger" *ngIf="form.controls.monto.touched && form.controls.monto.invalid"><small>El monto debe ser mayor a cero.</small></ion-text>
-        <ion-item><ion-label position="stacked">Fecha</ion-label><ion-input type="date" formControlName="fecha"></ion-input></ion-item>
-        <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="guardando">Guardar gasto</ion-button>
+<ion-content><div class="page-wrap"><ion-card><ion-card-content>
+  <p class="muted">Completá los datos para registrar un gasto.</p>
+
+    <ion-button type="button" expand="block" fill="outline" (click)="escanearTicket()" [disabled]="procesadorOCR">
+        <ion-icon name="camera-outline" slot="start"></ion-icon>
+        {{ procesadorOCR ? 'Procesando ticket...' : 'Escanear ticket' }}
+    </ion-button>
+
+    <div *ngIf="errorEscaneo">
+        <ion-text color="danger">{{ errorEscaneo }}</ion-text>
+    </div>
+
+    <div *ngIf="textoTicket">
+        <ion-card>
+            <ion-card-content>
+                <h2>Texto reconocido del ticket</h2>
+                <pre style="white-space: pre-wrap;">{{ textoTicket }}</pre>
+            </ion-card-content>
+        </ion-card>
+    </div>
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <ion-item><ion-label position="stacked">Descripción</ion-label><ion-input formControlName="descripcion" placeholder="Ej. Compra del súper"></ion-input></ion-item>
+    <ion-text color="danger" *ngIf="form.controls.descripcion.touched && form.controls.descripcion.invalid"><small>Ingresá una descripción de al menos 3 caracteres.</small></ion-text>
+    <ion-item>
+      <ion-label position="stacked">Categoría</ion-label>
+      <ion-select formControlName="categoria" placeholder="Elegí una categoría" (ionChange)="alCambiarCategoria($event)">
+        <ion-select-option *ngFor="let categoria of categorias" [value]="categoria.name">{{ categoria.name }}</ion-select-option>
+        <ion-select-option [value]="opcionNuevaCategoria">Agregar nueva categoría…</ion-select-option>
+      </ion-select>
+      <ion-text *ngIf="categoriaSugerida" color="success">
+            Categoría sugerida: {{ categoriaSugerida }}
+      </ion-text>
+
+    </ion-item>
+    <ion-text color="danger" *ngIf="form.controls.categoria.touched && form.controls.categoria.invalid"><small>Elegí una categoría.</small></ion-text>
+    <ion-button type="button" fill="clear" size="small" class="boton-nueva-categoria" (click)="abrirModalCategoria()">
+      <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+      Agregar nueva categoría
+    </ion-button>
+    <p class="categoria-ayuda muted">¿No encontrás la tuya? Usá “Agregar nueva categoría”.</p>
+    <ion-item><ion-label position="stacked">Monto ($)</ion-label><ion-input type="number" formControlName="monto" placeholder="0"></ion-input></ion-item>
+    <ion-text color="danger" *ngIf="form.controls.monto.touched && form.controls.monto.invalid"><small>El monto debe ser mayor a cero.</small></ion-text>
+    <ion-item><ion-label position="stacked">Fecha</ion-label><ion-input type="date" formControlName="fecha"></ion-input></ion-item>
+    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="guardando">Guardar gasto</ion-button>
+  </form>
+  <ion-text color="danger" *ngIf="error">{{error}}</ion-text>
+</ion-card-content></ion-card></div></ion-content>
+
+<ion-modal
+  class="modal-nueva-categoria"
+  [isOpen]="modalCategoriaAbierto"
+  [backdropDismiss]="!guardandoCategoria"
+  [canDismiss]="!guardandoCategoria"
+  (didDismiss)="alCerrarModalCategoria()">
+  <ng-template>
+    <ion-header><ion-toolbar><ion-title>Nueva categoría</ion-title></ion-toolbar></ion-header>
+    <div class="ion-padding modal-categoria-contenido">
+      <form [formGroup]="categoriaForm" (ngSubmit)="guardarCategoria()">
+        <p class="muted modal-descripcion">Poné un nombre claro para identificar tus gastos.</p>
+        <ion-item>
+          <ion-label position="stacked">Nombre de la categoría</ion-label>
+          <ion-input formControlName="nombre" placeholder="Ej. Salud" [maxlength]="40"
+                     autocapitalize="sentences" [clearInput]="true"></ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="errorCategoria"><p class="categoria-error">{{ errorCategoria }}</p></ion-text>
+        <div class="modal-acciones">
+          <ion-button type="button" fill="outline" color="medium" (click)="cancelarNuevaCategoria()" [disabled]="guardandoCategoria">Cancelar</ion-button>
+          <ion-button type="submit" [disabled]="guardandoCategoria">
+            <ion-spinner *ngIf="guardandoCategoria" name="dots" slot="start"></ion-spinner>
+            {{ guardandoCategoria ? 'Guardando...' : 'Guardar' }}
+          </ion-button>
+        </div>
       </form>
-      <ion-text color="danger" *ngIf="error">{{error}}</ion-text>
-    </ion-card-content></ion-card></div></ion-content>
+    </div>
+  </ng-template>
+</ion-modal>

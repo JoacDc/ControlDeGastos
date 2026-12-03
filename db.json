@@ -1,11 +1,86 @@
 {
   "gastos": [
     {
-      "descripcion": "adasdsa",
-      "categoria": "Otros",
-      "monto": 125036,
-      "fecha": "2026-11-18",
-      "id": 1
+      "descripcion": "Compra de cubierta y aceita",
+      "categoria": "Reparacion Auto",
+      "monto": 182000,
+      "fecha": "2026-11-21",
+      "id": 2
+    },
+    {
+      "descripcion": "Medicamentos Resfrio",
+      "categoria": "farmacia",
+      "monto": 50000,
+      "fecha": "2026-11-22",
+      "id": 3
+    },
+    {
+      "descripcion": "aadasds",
+      "categoria": "Prubea-Opcion otro debe salir al fina",
+      "monto": 500,
+      "fecha": "2026-11-22",
+      "id": 4
+    },
+    {
+      "descripcion": "para probar el graficos",
+      "categoria": "ESTO DEBE APARECER EN EL GRAFICO-MAN",
+      "monto": 2500,
+      "fecha": "2026-12-03",
+      "id": 5
+    },
+    {
+      "descripcion": "Esto debe salir en el grafico",
+      "categoria": "ESTO DEBE APARECER EN EL GRAFICO-MAN",
+      "monto": 2500,
+      "fecha": "2026-12-03",
+      "id": 6
+    }
+  ],
+  "categories": [
+    {
+      "id": "1",
+      "name": "Comida",
+      "isDefault": true
+    },
+    {
+      "id": "2",
+      "name": "Transporte",
+      "isDefault": true
+    },
+    {
+      "id": "3",
+      "name": "Servicios",
+      "isDefault": true
+    },
+    {
+      "id": "4",
+      "name": "Otros",
+      "isDefault": true
+    },
+    {
+      "name": "Reparacion Auto",
+      "isDefault": false,
+      "id": "Dl9k6O6"
+    },
+    {
+      "name": "farmacia",
+      "isDefault": false,
+      "id": "aD8vpos"
+    },
+    {
+      "name": "Prubea-Opcion otro debe salir al fina",
+      "isDefault": false,
+      "id": "FWWmBTU"
+    },
+    {
+      "name": "salud",
+      "isDefault": false,
+      "id": "P0kHFF6"
+    },
+    {
+      "name": "ESTO DEBE APARECER EN EL GRAFICO-MAN",
+      "isDefault": false,
+      "id": "C91-9jo"
     }
   ]
 }

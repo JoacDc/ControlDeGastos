@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, viewChild } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import {
   IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent,
@@ -32,11 +32,14 @@ import { GraficoMensualComponent } from '../components/resumen/grafico-mensual.c
     TarjetasEstadisticasComponent, ComparacionGastosComponent,
     GraficoCategoriasComponent, GraficoMensualComponent
   ],
-  template: './resumen.page.html',
+  templateUrl: './resumen.page.html',
 })
 export class ResumenPage implements OnInit, ViewWillEnter {
   readonly resumen = inject(ResumenService);
   readonly opciones = OPCIONES_PERIODO;
+
+  private readonly graficoCategorias = viewChild(GraficoCategoriasComponent);
+  private readonly graficoMensual = viewChild(GraficoMensualComponent);
 
   /** Información complementaria: las tres categorías de mayor consumo del período. */
   readonly topCategorias = computed(() => this.resumen.porCategoria().slice(0, 3));
@@ -52,6 +55,16 @@ export class ResumenPage implements OnInit, ViewWillEnter {
    */
   ionViewWillEnter(): void {
     this.resumen.cargar();
+  }
+
+  /**
+   * Con la pestaña ya visible se vuelve a medir el canvas de los gráficos.
+   * En la app nativa el canvas puede haberse creado durante la transición de
+   * la pestaña y quedar sin dimensiones; al redibujar acá se muestra bien.
+   */
+  ionViewDidEnter(): void {
+    this.graficoCategorias()?.redibujar();
+    this.graficoMensual()?.redibujar();
   }
 
   /**

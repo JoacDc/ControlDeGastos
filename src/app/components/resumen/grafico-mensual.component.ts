@@ -1,4 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import {
+  Component, Injector, afterNextRender, computed, effect, inject, input, viewChild
+} from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -17,35 +19,13 @@ import { GastoMensual } from '../../models/estadisticas';
   selector: 'app-grafico-mensual',
   standalone: true,
   imports: [CurrencyPipe, BaseChartDirective, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon],
-  template: `
-    <ion-card>
-      <ion-card-header><ion-card-title>Evolución mensual</ion-card-title></ion-card-header>
-      <ion-card-content>
-        @if (hayDatos()) {
-          <div class="grafico-alto">
-            <canvas baseChart type="bar" [data]="chartData()" [options]="opciones"></canvas>
-          </div>
-          <div class="resumen-mensual">
-            <p>
-              <ion-icon name="trending-up-outline" color="primary"></ion-icon>
-              Mes con mayor gasto: <strong>{{ mesMayorGasto()?.etiqueta }}</strong>
-              ({{ mesMayorGasto()?.total | currency:'ARS':'symbol':'1.0-2' }})
-            </p>
-            <p>
-              <ion-icon name="trending-down-outline" color="medium"></ion-icon>
-              Mes con menor gasto: <strong>{{ mesMenorGasto()?.etiqueta }}</strong>
-              ({{ mesMenorGasto()?.total | currency:'ARS':'symbol':'1.0-2' }})
-            </p>
-          </div>
-        } @else {
-          <p class="muted estado-vacio-grafico">No hay gastos registrados en los últimos seis meses.</p>
-        }
-      </ion-card-content>
-    </ion-card>
-  `
+  templateUrl: './grafico-mensual.component.html',
 })
 export class GraficoMensualComponent {
   readonly datos = input.required<GastoMensual[]>();
+
+  private readonly grafico = viewChild(BaseChartDirective);
+  private readonly injector = inject(Injector);
 
   private readonly formatoMoneda = new Intl.NumberFormat('es-AR', {
     style: 'currency',
@@ -99,7 +79,33 @@ export class GraficoMensualComponent {
     return datos.length === 0 ? null : datos.reduce((menor, item) => (item.total < menor.total ? item : menor));
   });
 
+  /**
+   * Vuelve a medir el canvas y redibuja el gráfico.
+   *
+   * En la app nativa (Android WebView) el canvas puede crearse mientras la
+   * pestaña todavía no terminó de mostrarse y quedar con tamaño cero. Al
+   * recalcular el tamaño cuando la vista ya es visible, el gráfico aparece
+   * correctamente. También se invoca al cambiar los datos.
+   */
+  redibujar(): void {
+    const chart = this.grafico()?.chart;
+    if (!chart) {
+      return;
+    }
+    chart.resize();
+    chart.update('none');
+  }
+
   constructor() {
     addIcons({ trendingUpOutline, trendingDownOutline });
+
+    // Cuando llegan los datos se crea el canvas: se reprograma el redibujado
+    // para después del render, cuando el elemento ya tiene dimensiones.
+    effect(() => {
+      if (!this.hayDatos()) {
+        return;
+      }
+      afterNextRender(() => this.redibujar(), { injector: this.injector });
+    });
   }
 }
